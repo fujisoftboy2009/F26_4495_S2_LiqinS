@@ -1,201 +1,250 @@
-# Developing a Diabetes and Prediabetes Prediction Web App Using 2025 CDC BRFSS Data
+# Diabetes Risk Assessment: Turning Data into Health Awareness
 
 ## Project Description
 
-This individual CSIS 4495 Applied Research project uses the 2025 CDC Behavioral Risk Factor Surveillance System (BRFSS) data to build a three-class machine learning model for:
+This individual CSIS 4495 Applied Research project uses the 2025 CDC Behavioral Risk Factor Surveillance System (BRFSS) dataset to explore diabetes-related factors and classify self-reported diabetes status into three categories:
 
 - No Diabetes
 - Prediabetes
 - Diabetes
 
-The project focuses on whether self-reported demographic, lifestyle, and health information can be used to classify reported diabetes status.
+The project combines data preparation, exploratory data analysis (EDA), machine learning, Power BI visualization, and web application development. The final model is a class-weighted Logistic Regression model using 13 demographic, socioeconomic, health, and lifestyle predictors.
 
-The final model is a **Weighted Logistic Regression** model. A simple Flask web application allows a user to enter 13 health-related inputs and receive a predicted class and prediction scores for all three classes.
+The goal is to turn public health data into an accessible educational application that promotes diabetes risk awareness.
 
-This project is a research and educational demonstration only. It is **not a medical diagnostic tool** and does not replace blood testing or professional medical advice.
+**This application is for research and educational purposes only. It is not a medical diagnostic tool, does not predict future diabetes onset, and does not replace clinical testing or professional medical advice.**
+
+## Live Web Application
+
+[Open Diabetes Risk Assessment](https://diabetes-risk-assessment-g28y.onrender.com/)
+
+The application is hosted on Render. No local installation is required to use the public website. The first page may take a little time to load after a period of inactivity.
 
 ## Data Source
 
-The project uses the **2025 CDC BRFSS public-use dataset**.
+[CDC 2025 BRFSS Survey Data and Documentation](https://www.cdc.gov/brfss/annual_data/annual_2025.html)
 
-Original dataset size:
+- Original imported dataset: 356,158 records and 283 columns.
+- Modeling dataset: 352,705 records after excluding pregnancy-only diabetes, unknown or refused target responses, and missing target values.
+- Target variable: `DIABETE4`.
 
-- 356,158 rows
-- 283 columns
+| Target class | Records | Unweighted sample proportion |
+| --- | ---: | ---: |
+| No Diabetes | 290,712 | 82.42% |
+| Prediabetes | 10,166 | 2.88% |
+| Diabetes | 51,827 | 14.69% |
 
-After removing records with missing target values, the modeling dataset contains 352,705 records.
-
-Target class distribution:
-
-- No Diabetes: 82.42%
-- Diabetes: 14.69%
-- Prediabetes: 2.88%
+The percentages may not add to exactly 100% due to rounding.
 
 ## Model Inputs
 
-The final Model A uses 13 predictors:
+The final Model A uses 13 predictors, organized into three assessment sections.
 
-1. Age
-2. Sex
-3. BMI
-4. High Blood Pressure
-5. Smoking Status
-6. High Cholesterol
-7. Physical Activity
-8. Education
-9. Income Group
-10. Race / Ethnicity
-11. Fruit Intake
-12. Vegetable Intake
-13. General Health
+| Section | Predictors |
+| --- | --- |
+| About You | Age, sex, race/ethnicity, education, annual household income |
+| Health | BMI, high blood pressure, high cholesterol, general health |
+| Lifestyle | Smoking status, physical activity, fruit intake frequency, vegetable intake frequency |
 
-## Model Development
+## Model Development and Evaluation
 
-The following approaches were tested:
+The dataset was divided using an 80/20 stratified split: 282,164 training records and 70,541 test records. The preprocessing pipeline uses median imputation and standardization for numeric features, and most-frequent imputation and one-hot encoding for categorical features. The preprocessor was fitted on the training data only.
+
+The following model configurations were compared:
 
 - Baseline Logistic Regression
-- Baseline Random Forest
 - Weighted Logistic Regression
+- Oversampled Logistic Regression
+- Custom-weight Logistic Regression
+- Baseline Random Forest
 - Weighted Random Forest
-- Random Oversampling with Logistic Regression
-- Random Oversampling with Random Forest
-- Custom Class Weight Logistic Regression
+- Oversampled Random Forest
 - HistGradientBoosting
-- Model B with additional healthcare access variables
 
-**Weighted Logistic Regression** was selected because it provided the best overall balance for detecting Prediabetes while remaining simple and interpretable.
+An alternative feature set (Model B), including additional healthcare access variables, was also explored.
 
-The selected model improved Prediabetes recall compared with the baseline models, although Prediabetes remained the most difficult class to predict.
+Weighted Logistic Regression was selected because it improved prediabetes detection compared with baseline models and achieved results similar to oversampling without increasing the training dataset size.
+
+| Selected model metric | Result |
+| --- | ---: |
+| Accuracy | 62.5% |
+| Macro F1 | 0.423 |
+| Prediabetes recall | 31.7% |
+| Prediabetes F1 | 0.096 |
+
+Prediabetes remains the most difficult class to identify. The reported metrics were used in model comparison and selection; independent validation is still needed.
 
 ## Web Application
 
-The Flask application:
+The website contains three main sections:
 
-1. Accepts 13 inputs from the web form.
-2. Creates a pandas DataFrame from the submitted values.
-3. Applies the saved preprocessing pipeline.
-4. Uses the saved Weighted Logistic Regression model.
-5. Displays the predicted class.
-6. Displays prediction scores for Diabetes, No Diabetes, and Prediabetes.
+### Risk Assessment
+
+1. **About You:** enter demographic and socioeconomic information.
+2. **Health:** enter height and weight using metric or imperial units. BMI is calculated automatically. Complete the remaining health questions.
+3. **Lifestyle:** enter smoking status, physical activity, and daily fruit and vegetable intake frequencies.
+4. **Review & Predict:** review the 13 model inputs and select **Predict Risk** to view the result.
+
+Flask sessions retain inputs between assessment steps. The application converts the inputs into a pandas DataFrame, applies the saved preprocessor, and uses the saved model to generate the predicted category and three prediction scores.
+
+The result page provides explanations of the predicted categories, diabetes education, Canadian and U.S. A1C reference values, official health resources, and a voluntary user feedback survey with a direct link for mobile users.
+
+### Data Dashboard
+
+Five Power BI pages explore:
+
+- Diabetes risk overview
+- Diabetes risk factors
+- Machine learning model performance
+- Socioeconomic and lifestyle patterns
+- Key influencers and top segments
+
+The public website displays exported dashboard screenshots with tab-based navigation. The original PBIX report is retained in the repository for interactive analysis in Power BI Desktop.
+
+### About
+
+The About page describes the project, objectives, data source, prediction model, and limitations.
+
+## Technology Stack
+
+| Component | Technologies |
+| --- | --- |
+| Data analysis and modeling | Python, pandas, NumPy, Jupyter Notebook, scikit-learn |
+| Saved model artifacts | joblib |
+| Web application | Flask, Jinja, HTML, CSS, JavaScript |
+| UI design | Figma |
+| Data visualization | Power BI |
+| User feedback | Google Forms |
+| Deployment and version control | Render, Gunicorn, GitHub |
 
 ## Project Structure
 
+Key repository files and directories:
+
 ```text
-F26_4495_S2_LiqinS
-├── DocumentsAndReports
-├── Implementation
-│   ├── DiabetesAnalysis.ipynb
-│   ├── models
+F26_4495_S2_LiqinS/
+├── DocumentsAndReports/        # Project reports and documentation
+├── Implementation/
+│   ├── DiabetesAnalysis.ipynb  # Data analysis and model development
+│   ├── models/
 │   │   ├── preprocessor.pkl
 │   │   └── weighted_logistic_model.pkl
-│   └── webapp
+│   └── webapp/
 │       ├── app.py
-│       └── templates
-│           └── index.html
+│       ├── requirements.txt
+│       └── templates/         # Assessment and other page templates
 └── README.md
 ```
 
+The repository also contains the original Power BI report and website assets. The tree above shows the main files needed for the analysis and Flask application rather than every repository file.
+
 ## Installation Instructions
 
-### 1. Download or clone the repository
+The public website requires no installation. To run the Flask application locally, follow the steps below. The documented working environment uses Python 3.13.9 and scikit-learn 1.7.2.
 
-Download the repository from GitHub or clone it to your computer.
-
-### 2. Open a terminal in the `Implementation/webapp` folder
-
-Example:
-
-```text
-F26_4495_S2_LiqinS/Implementation/webapp
-```
-
-### 3. Activate the Python environment
-
-This project was tested using an Anaconda base environment.
+### 1. Clone the repository
 
 ```bash
-conda activate base
+git clone https://github.com/fujisoftboy2009/F26_4495_S2_LiqinS.git
+cd F26_4495_S2_LiqinS
 ```
 
-### 4. Install required Python packages if needed
+If the repository is private, authenticate using an authorized GitHub account. Alternatively, download the repository and open a terminal in its root directory.
+
+### 2. Create and activate a Python environment
+
+Using Anaconda or Miniconda:
 
 ```bash
-python -m pip install flask pandas joblib scikit-learn
+conda create -n diabetes-app python=3.13.9 -y
+conda activate diabetes-app
 ```
 
-### 5. Run the Flask application
+### 3. Install dependencies
+
+From the repository root:
 
 ```bash
+python -m pip install -r Implementation/webapp/requirements.txt
+```
+
+Use the repository requirements file to maintain compatibility with the saved preprocessing and model files.
+
+### 4. Run the Flask application
+
+```bash
+cd Implementation/webapp
 python app.py
 ```
 
-The local web page should open automatically in the default browser.
+Open [http://127.0.0.1:5000/](http://127.0.0.1:5000/) in a browser.
 
-If it does not open automatically, go to:
+### 5. Test the application
 
-```text
-http://127.0.0.1:5000
+Complete the four assessment steps using a hypothetical profile and select **Predict Risk**. Verify that the result page displays a predicted category and all three prediction scores. Press `Ctrl+C` in the terminal to stop the local server.
+
+The saved preprocessor and model files must be present in `Implementation/models/`. The original BRFSS dataset is not required to run the web application. It is required, together with the notebook and its analysis dependencies, to reproduce the data analysis or retrain the model.
+
+## Render Deployment
+
+The Flask application is deployed from the GitHub `main` branch.
+
+Build command:
+
+```bash
+pip install -r Implementation/webapp/requirements.txt
 ```
 
-### 6. Test the prediction
+Start command:
 
-Enter values for all 13 fields and click **Predict**.
+```bash
+cd Implementation/webapp && gunicorn app:app --bind 0.0.0.0:$PORT
+```
 
-The page will display:
-
-- Predicted class
-- Diabetes prediction score
-- No Diabetes prediction score
-- Prediabetes prediction score
+Configure the required environment variables, including `SECRET_KEY`, on the hosting platform. Do not commit private secrets to the repository.
 
 ## Scenario Testing
 
-Two hypothetical profiles were also compared with existing diabetes risk tools.
+Two hypothetical profiles were compared with existing public diabetes risk assessment tools.
 
-### Case 1: Lower-risk profile
+| Tool | Case 1 | Case 2 |
+| --- | --- | --- |
+| CDC Prediabetes Risk Test | 4/10 – Low risk | 9/10 – High risk |
+| Canadian CANRISK | 27 – Moderate risk | 75 – High risk |
+| BRFSS classifier | Prediabetes (52.0%) | Diabetes (50.6%) |
 
-- CDC Prediabetes Risk Test: 4/10, Low Risk
-- Canadian CANRISK: 27, Moderate Risk
-- BRFSS model: Prediabetes, 52.0% prediction score
+The tools broadly agreed in flagging the higher-risk profile but differed for the first profile. These comparisons are preliminary reasonableness checks, not clinical validation. The tools use different predictors, methods, and prediction targets.
 
-### Case 2: Higher-risk profile
+## User Feedback and Improvements
 
-- CDC Prediabetes Risk Test: 9/10, High Risk
-- Canadian CANRISK: 75, High Risk
-- BRFSS model: Diabetes
-  - Diabetes: 50.6%
-  - Prediabetes: 45.7%
-  - No Diabetes: 3.7%
+A voluntary survey received 11 submissions as of December 5, 2026.
 
-These comparisons are only scenario-based reasonableness checks. The tools use different predictors and methods, so their results are not directly equivalent.
+| Evaluation criterion | Responses | Average rating |
+| --- | ---: | ---: |
+| Ease of use | 11 | 4.64/5 |
+| Website design and layout | 11 | 4.73/5 |
+| Practical usefulness | 10 | 4.20/5 |
+
+Based on user feedback, the application was updated to improve mobile survey accessibility and provide clearer prediction category explanations, diabetes education, and official health resources. These responses provide preliminary usability feedback, not a measure of clinical accuracy.
 
 ## Limitations
 
-- BRFSS diabetes status is based on self-reported prior diagnosis.
-- Some undiagnosed cases may be included in the No Diabetes group.
-- Prediabetes is a small minority class and is difficult to separate from the other two classes.
-- The prediction scores should not be interpreted as clinical probabilities.
-- The application is for course demonstration and research purposes only.
+- BRFSS is a cross-sectional survey based on self-reported health information; it does not establish future diabetes incidence or laboratory-confirmed status.
+- The target variable does not distinguish Type 1 from Type 2 diabetes.
+- Undiagnosed cases may be included in the No Diabetes group.
+- Prediabetes is a small minority class and remains difficult to identify.
+- Prediction scores are not calibrated individual clinical probabilities.
+- The model was trained on U.S. survey data; generalizability to other populations requires further evaluation.
+- User feedback is based on a small, self-selected sample.
 
-## Current Project Status
+A No Diabetes prediction does not rule out diabetes. Do not delay medical screening or change treatment based on the model's results.
 
-Completed:
+## Project Status and Documentation
 
-- Data cleaning and feature preparation
-- Exploratory data analysis
-- Train/test split and preprocessing
-- Baseline model development
-- Class imbalance testing
-- Final model selection
-- Saved preprocessing and model files
-- Flask input form
-- Flask model prediction
-- Prediction result display
-- Scenario comparison with CDC and CANRISK
+The research, model development, five Power BI pages, Flask application, public deployment, user feedback collection, and website improvements are complete. The final website feature update was committed on December 1, 2026.
 
-Next steps:
+The `DocumentsAndReports/` directory is the location for project reports and final delivery documents. The Final Report includes an Installation Guide and a User Guide with screenshots.
 
-- Finalize README and documentation
-- Complete Power BI visuals
-- Record the MidCourse demonstration video
-- Complete the final report and presentation
+## Author
+
+Liqin Shi — Individual project, CSIS 4495 Applied Research Project, Douglas College.
